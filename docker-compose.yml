@@ -1,0 +1,102 @@
+# Cross-hardware Docker Compose for PaddleOCR-VL-1.8 Web Workbench
+#
+# 1. NVIDIA GPU + vLLM (default):
+#      docker compose up -d --build
+#
+# 2. CPU-only single-container (native PaddlePaddle):
+#      docker compose --profile native up -d --build web-native
+#
+# 3. Connect to an existing external VLM server (vLLM / SGLang / llama.cpp / FastDeploy / MLX):
+#      PADDLEOCR_VL_BACKEND=vllm-server PADDLEOCR_VL_URL=http://host.docker.internal:8000/v1 \
+#        docker compose --profile remote up -d --build web-remote
+
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    restart: unless-stopped
+    ipc: host
+    command:
+      - --model
+      - ${VLLM_MODEL:-PaddlePaddle/PaddleOCR-VL-1.8}
+      - --served-model-name
+      - PaddleOCR-VL-1.8
+      - --trust-remote-code
+      - --max-model-len
+      - ${VLLM_MAX_MODEL_LEN:-8192}
+      - --gpu-memory-utilization
+      - ${VLLM_GPU_MEM_UTIL:-0.85}
+    environment:
+      - HF_ENDPOINT=${HF_ENDPOINT:-https://huggingface.co}
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: ${NVIDIA_GPU_COUNT:-1}
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      vllm:
+        condition: service_healthy
+    ports:
+      - "${PADDLEOCR_WEB_PORT:-8780}:8780"
+    environment:
+      - PADDLEOCR_VL_BACKEND=vllm-server
+      - PADDLEOCR_VL_URL=http://vllm:8000/v1
+      - PADDLEOCR_VL_MODEL_NAME=PaddleOCR-VL-1.8
+      - PADDLEOCR_MODEL_LABEL=PaddleOCR-VL-1.8
+      - PADDLE_PDX_MODEL_SOURCE=${PADDLE_PDX_MODEL_SOURCE:-huggingface}
+      - PADDLEOCR_ALLOWED_HOSTS=${PADDLEOCR_ALLOWED_HOSTS:-*}
+    volumes:
+      - ./data:/app/data
+      - paddlex_cache:/root/.paddlex
+
+  web-native:
+    build: .
+    profiles: ["native"]
+    restart: unless-stopped
+    ports:
+      - "${PADDLEOCR_WEB_PORT:-8780}:8780"
+    environment:
+      - PADDLEOCR_VL_BACKEND=native
+      - PADDLEOCR_DEVICE=${PADDLEOCR_DEVICE:-cpu}
+      - PADDLE_PDX_MODEL_SOURCE=${PADDLE_PDX_MODEL_SOURCE:-huggingface}
+      - PADDLEOCR_ALLOWED_HOSTS=${PADDLEOCR_ALLOWED_HOSTS:-*}
+    volumes:
+      - ./data:/app/data
+      - paddlex_cache:/root/.paddlex
+
+  web-remote:
+    build: .
+    profiles: ["remote"]
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "${PADDLEOCR_WEB_PORT:-8780}:8780"
+    environment:
+      - PADDLEOCR_VL_BACKEND=${PADDLEOCR_VL_BACKEND:-vllm-server}
+      - PADDLEOCR_VL_URL=${PADDLEOCR_VL_URL:-http://host.docker.internal:8000/v1}
+      - PADDLEOCR_VL_API_KEY=${PADDLEOCR_VL_API_KEY:-}
+      - PADDLEOCR_VL_MODEL_NAME=${PADDLEOCR_VL_MODEL_NAME:-}
+      - PADDLE_PDX_MODEL_SOURCE=${PADDLE_PDX_MODEL_SOURCE:-huggingface}
+      - PADDLEOCR_ALLOWED_HOSTS=${PADDLEOCR_ALLOWED_HOSTS:-*}
+    volumes:
+      - ./data:/app/data
+      - paddlex_cache:/root/.paddlex
+
+volumes:
+  hf_cache:
+  paddlex_cache:

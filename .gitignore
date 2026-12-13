@@ -1,0 +1,14 @@
+# Virtual environments
+.venv*/
+venv/
+
+# Local model weights, runtime session data & optional demo samples
+models/
+data/
+samples/
+
+# Python / OS artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+*.log
