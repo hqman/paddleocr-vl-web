@@ -6,6 +6,8 @@ A lightweight, local-first, split-pane Web UI for **[PaddleOCR-VL-1.8](https://g
 
 It combines **PP-DocLayoutV4** (layout detection, reading order, automatic figure cropping) with a pluggable **PaddleOCR-VL-1.8 (0.9B)** inference backend — giving you fast, private, offline-capable document parsing with side-by-side visual inspection.
 
+![PaddleOCR-VL-1.8 Web Workbench](docs/screenshot.jpg)
+
 ---
 
 ## Features

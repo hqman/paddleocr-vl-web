@@ -6,6 +6,8 @@
 
 项目将 **PP-DocLayoutV4**（版面分析、双栏阅读顺序排序、自动插图裁剪）与可插拔的 **PaddleOCR-VL-1.8（0.9B）** 推理后端结合在一起，提供快速、离线可用、所见即所得的文档解析体验。
 
+![PaddleOCR-VL-1.8 Web 工作台界面预览](docs/screenshot.jpg)
+
 ---
 
 ## 核心特性
