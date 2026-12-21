@@ -167,7 +167,7 @@ paddleocr-vl-web/
 ├── samples/                # Optional demo files (auto-hidden in UI if absent)
 ├── README.md / README_zh.md
 ├── INSTALL.md / INSTALL_zh.md
-└── LICENSE                 # Apache-2.0
+└── LICENSE                 # MITNC-1.0 (LicenseRef-MITNC-1.0)
 ```
 
 ---
@@ -181,4 +181,6 @@ paddleocr-vl-web/
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`)

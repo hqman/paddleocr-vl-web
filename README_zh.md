@@ -167,7 +167,7 @@ paddleocr-vl-web/
 ├── samples/                # 可选示例文件（删除后界面会自动隐藏示例按钮）
 ├── README.md / README_zh.md
 ├── INSTALL.md / INSTALL_zh.md
-└── LICENSE                 # Apache-2.0
+└── LICENSE                 # MITNC-1.0 (LicenseRef-MITNC-1.0)
 ```
 
 ---
@@ -179,6 +179,8 @@ paddleocr-vl-web/
 - [vLLM](https://github.com/vllm-project/vllm)、[SGLang](https://github.com/sgl-project/sglang) 与 [llama.cpp](https://github.com/ggml-org/llama.cpp)
 - [KaTeX](https://katex.org/)、[marked](https://marked.js.org/) 与 [DOMPurify](https://github.com/cure53/DOMPurify)
 
-## 开源协议
+## 许可协议
 
-[Apache License 2.0](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE)（`LicenseRef-MITNC-1.0`）
